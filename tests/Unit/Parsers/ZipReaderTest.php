@@ -51,7 +51,7 @@ class ZipReaderTest extends TestCase
     public function test_it_rejects_more_than_one_entry(): void
     {
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('exactly one file');
+        $this->expectExceptionMessageMatches('/exactly one file/');
 
         (new ZipReader())->read(Fixtures::zip(Fixtures::xml(), extraEntries: ['extra.txt' => 'x']), Fixtures::SHARE_CODE);
     }
@@ -96,7 +96,7 @@ class ZipReaderTest extends TestCase
         $bomb = '<OfflinePaperlessKyc>' . str_repeat(' ', 500_000) . '</OfflinePaperlessKyc>';
 
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('larger than allowed');
+        $this->expectExceptionMessageMatches('/larger than allowed/');
 
         (new ZipReader(maxXmlBytes: 100_000))->read(Fixtures::zip($bomb), Fixtures::SHARE_CODE);
     }

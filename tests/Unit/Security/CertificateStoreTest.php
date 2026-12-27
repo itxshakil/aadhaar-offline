@@ -51,7 +51,7 @@ class CertificateStoreTest extends TestCase
     public function test_it_reports_missing_configuration(): void
     {
         $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('AADHAAR_OFFLINE_CERTIFICATES');
+        $this->expectExceptionMessageMatches('/AADHAAR_OFFLINE_CERTIFICATES/');
 
         (new CertificateStore())->all();
     }

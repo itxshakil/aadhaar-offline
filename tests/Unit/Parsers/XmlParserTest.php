@@ -46,7 +46,7 @@ class XmlParserTest extends TestCase
         $xml = '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><OfflinePaperlessKyc referenceId="123420261008153045123"><UidData><Poi name="&xxe;"/></UidData></OfflinePaperlessKyc>';
 
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('DOCTYPE');
+        $this->expectExceptionMessageMatches('/DOCTYPE/');
 
         (new XmlParser())->parse($xml);
     }
@@ -61,7 +61,7 @@ class XmlParserTest extends TestCase
     public function test_it_rejects_missing_poi(): void
     {
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('<Poi>');
+        $this->expectExceptionMessageMatches('/<Poi>/');
 
         (new XmlParser())->parse('<OfflinePaperlessKyc referenceId="123420261008153045123"><UidData/></OfflinePaperlessKyc>');
     }

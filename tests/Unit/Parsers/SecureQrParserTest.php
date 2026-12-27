@@ -54,7 +54,7 @@ class SecureQrParserTest extends TestCase
     public function test_it_rejects_unknown_versions_instead_of_misreading_them(): void
     {
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('V9');
+        $this->expectExceptionMessageMatches('/V9/');
 
         (new SecureQrParser())->parse(Fixtures::secureQr(version: 'V9'));
     }
@@ -135,7 +135,7 @@ class SecureQrParserTest extends TestCase
     public function test_it_rejects_a_payload_that_decompresses_beyond_the_limit(): void
     {
         $this->expectException(MalformedPayloadException::class);
-        $this->expectExceptionMessage('larger than allowed');
+        $this->expectExceptionMessageMatches('/larger than allowed/');
 
         (new SecureQrParser(maxDecompressedBytes: 1024))->parse(Fixtures::encodeSecureQr(str_repeat("\x00", 4096)));
     }

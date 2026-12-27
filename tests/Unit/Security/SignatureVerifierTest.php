@@ -78,7 +78,7 @@ class SignatureVerifierTest extends TestCase
     public function test_it_rejects_an_unsigned_document(): void
     {
         $this->expectException(InvalidSignatureException::class);
-        $this->expectExceptionMessage('exactly one XML signature');
+        $this->expectExceptionMessageMatches('/exactly one XML signature/');
 
         $this->verifier()->verify(Fixtures::xml());
     }
@@ -97,7 +97,7 @@ class SignatureVerifierTest extends TestCase
         $verifier = new SignatureVerifier(CertificateStore::fromPem([Fixtures::identity()['cert']]), [XMLSecurityKey::RSA_SHA256]);
 
         $this->expectException(InvalidSignatureException::class);
-        $this->expectExceptionMessage('not allowed');
+        $this->expectExceptionMessageMatches('/not allowed/');
 
         $verifier->verify(Fixtures::signedXml(algorithm: XMLSecurityKey::RSA_SHA1));
     }
