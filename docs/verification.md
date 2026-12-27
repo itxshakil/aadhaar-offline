@@ -30,7 +30,7 @@ Reading does **not** check authenticity.
 
 ## Signature (`verify()`)
 
-Using [`robrichards/xmlseclibs`](https://github.com/robrichards/xmlseclibs) 4.x:
+Using [`robrichards/xmlseclibs`](https://github.com/robrichards/xmlseclibs) 5.x:
 
 1. Exactly one `ds:Signature` element in the whole document, and it must be a direct child of the root.
 2. Exactly one `Reference`, with `URI=""`, so the signature covers the entire document (minus itself, via the enveloped-signature transform). This rules out signature-wrapping attacks, where a valid signature covers one part of a document while the parser reads another.
