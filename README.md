@@ -21,7 +21,7 @@ It builds on this package and adds a facade, validation rules, Artisan commands,
 
 > **Status: 0.x.** The test suite uses synthetic, self-signed fixtures.
 > The Offline e-KYC ZIP path has also been checked against a real 2026 UIDAI download and UIDAI's published `uidai_offline_publickey_2026.cer`.
-> Secure QR follows UIDAI's published layout and well-maintained open-source decoders, but has not yet been checked against a real card.
+> Secure QR has also been checked against a real e-Aadhaar QR code.
 > Please [open an issue](https://github.com/itxshakil/aadhaar-offline/issues) if anything differs.
 
 ---
