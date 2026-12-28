@@ -46,7 +46,8 @@ The GitHub release notes are the record of changes; `CHANGELOG.md` is not update
 
 1. Merge pull requests with intent labels.
    `release-drafter` keeps a draft release up to date and picks the next version from those labels.
-2. Make sure CI on `main` is green.
+2. Make sure CI on `main` is green, and run the macOS tests: `gh workflow run macos.yml --ref main`.
+   They run every Monday but not in CI, because GitHub sometimes never assigns a macOS runner.
 3. Open the draft on GitHub, check the version and notes, and publish it.
    Publishing creates the tag.
 4. The `Release` workflow checks that the tag installs cleanly without dev dependencies.
