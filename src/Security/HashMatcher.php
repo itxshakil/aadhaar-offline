@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Shakil\AadhaarOffline\Security;
 
+use SensitiveParameter;
+
 /**
  * Matches a claimed mobile number or email against the hashes in an Offline e-KYC payload.
  *
@@ -16,7 +18,7 @@ final class HashMatcher
     /**
      * Compute the UIDAI hash for a value.
      */
-    public static function hash(string $value, string $shareCode, int $lastDigit): string
+    public static function hash(#[SensitiveParameter] string $value, #[SensitiveParameter] string $shareCode, int $lastDigit): string
     {
         $rounds = max(1, $lastDigit);
         $hash = $value . $shareCode;
@@ -33,7 +35,7 @@ final class HashMatcher
      *
      * Accepts "9876543210", "+91 98765 43210", "09876543210" and similar.
      */
-    public static function matchesMobile(string $mobile, string $expectedHash, string $shareCode, int $lastDigit): bool
+    public static function matchesMobile(#[SensitiveParameter] string $mobile, #[SensitiveParameter] string $expectedHash, #[SensitiveParameter] string $shareCode, int $lastDigit): bool
     {
         $normalized = self::normalizeMobile($mobile);
 
@@ -50,7 +52,7 @@ final class HashMatcher
      * The address is trimmed and tried as given, then lower-cased, because
      * the case UIDAI hashes is not documented.
      */
-    public static function matchesEmail(string $email, string $expectedHash, string $shareCode, int $lastDigit): bool
+    public static function matchesEmail(#[SensitiveParameter] string $email, #[SensitiveParameter] string $expectedHash, #[SensitiveParameter] string $shareCode, int $lastDigit): bool
     {
         $email = trim($email);
 
@@ -72,7 +74,7 @@ final class HashMatcher
     /**
      * Reduce a mobile number to its 10 digits, or null if it is not an Indian mobile number.
      */
-    public static function normalizeMobile(string $mobile): ?string
+    public static function normalizeMobile(#[SensitiveParameter] string $mobile): ?string
     {
         $digits = (string) preg_replace('/\D+/', '', $mobile);
 

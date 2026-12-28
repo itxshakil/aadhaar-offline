@@ -64,7 +64,7 @@ final readonly class ZipReader
         }
     }
 
-    private function extract(ZipArchive $zip, string $shareCode): string
+    private function extract(ZipArchive $zip, #[SensitiveParameter] string $shareCode): string
     {
         if ($zip->numFiles !== 1) {
             throw new MalformedPayloadException('The Offline e-KYC ZIP must contain exactly one file.');

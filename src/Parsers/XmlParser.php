@@ -32,7 +32,7 @@ final readonly class XmlParser
      *
      * @throws MalformedPayloadException
      */
-    public static function load(string $xml, int $maxXmlBytes = 2 * 1024 * 1024): DOMDocument
+    public static function load(#[SensitiveParameter] string $xml, int $maxXmlBytes = 2 * 1024 * 1024): DOMDocument
     {
         if ($xml === '' || mb_strlen($xml, '8bit') > $maxXmlBytes) {
             throw new MalformedPayloadException('The XML is empty or larger than allowed.');
@@ -56,6 +56,11 @@ final readonly class XmlParser
             throw new MalformedPayloadException('The payload is not well-formed XML.');
         }
 
+        // The check above can't see a DOCTYPE in another encoding, such as UTF-16.
+        if ($document->doctype !== null) {
+            throw new MalformedPayloadException('XML with DOCTYPE or ENTITY declarations is not accepted.');
+        }
+
         return $document;
     }
 
@@ -64,7 +69,7 @@ final readonly class XmlParser
      *
      * @throws MalformedPayloadException
      */
-    public function parse(string $xml, #[SensitiveParameter] ?string $shareCode = null, ?Verifier $verifier = null): OfflineKyc
+    public function parse(#[SensitiveParameter] string $xml, #[SensitiveParameter] ?string $shareCode = null, ?Verifier $verifier = null): OfflineKyc
     {
         $document = self::load($xml, $this->maxXmlBytes);
         $root = $document->documentElement;

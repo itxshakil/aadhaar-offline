@@ -96,7 +96,7 @@ class OfflineKycReader
      *
      * @throws AadhaarOfflineException
      */
-    public function fromXml(string $xml, #[SensitiveParameter] ?string $shareCode = null): OfflineKyc
+    public function fromXml(#[SensitiveParameter] string $xml, #[SensitiveParameter] ?string $shareCode = null): OfflineKyc
     {
         if ($shareCode !== null) {
             ZipReader::assertShareCode($shareCode);
@@ -128,7 +128,7 @@ class OfflineKycReader
      *
      * @throws AadhaarOfflineException
      */
-    public function fromSecureQr(string $qr): OfflineKyc
+    public function fromSecureQr(#[SensitiveParameter] string $qr): OfflineKyc
     {
         return $this->qrParser->parse($qr, $this->verifier);
     }
@@ -148,7 +148,7 @@ class OfflineKycReader
      *
      * @throws AadhaarOfflineException
      */
-    public function verifyXml(string $xml, #[SensitiveParameter] ?string $shareCode = null): OfflineKyc
+    public function verifyXml(#[SensitiveParameter] string $xml, #[SensitiveParameter] ?string $shareCode = null): OfflineKyc
     {
         return $this->fromXml($xml, $shareCode)->verify();
     }
@@ -158,7 +158,7 @@ class OfflineKycReader
      *
      * @throws AadhaarOfflineException
      */
-    public function verifySecureQr(string $qr): OfflineKyc
+    public function verifySecureQr(#[SensitiveParameter] string $qr): OfflineKyc
     {
         return $this->fromSecureQr($qr)->verify();
     }

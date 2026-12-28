@@ -51,6 +51,16 @@ class XmlParserTest extends TestCase
         (new XmlParser())->parse($xml);
     }
 
+    public function test_it_rejects_a_doctype_hidden_by_utf16(): void
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY name "Someone Else">]><OfflinePaperlessKyc referenceId="123420261008153045123"><UidData><Poi name="&name;"/></UidData></OfflinePaperlessKyc>';
+
+        $this->expectException(MalformedPayloadException::class);
+        $this->expectExceptionMessageMatches('/DOCTYPE/');
+
+        (new XmlParser())->parse("\xFF\xFE" . mb_convert_encoding($xml, 'UTF-16LE', 'UTF-8'));
+    }
+
     public function test_it_rejects_the_wrong_root_element(): void
     {
         $this->expectException(MalformedPayloadException::class);

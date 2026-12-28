@@ -17,6 +17,7 @@ use Shakil\AadhaarOffline\Exceptions\ConfigurationException;
 use Shakil\AadhaarOffline\Exceptions\MalformedPayloadException;
 use Shakil\AadhaarOffline\Security\HashMatcher;
 use Shakil\AadhaarOffline\Support\AadhaarNumber;
+use Shakil\AadhaarOffline\Support\HiddenValue;
 
 /**
  * A parsed Aadhaar Offline e-KYC payload: Offline e-KYC XML or a Secure QR code.
@@ -31,6 +32,14 @@ final class OfflineKyc implements JsonSerializable
 
     private bool $verified = false;
 
+    private readonly HiddenValue $mobileHash;
+
+    private readonly HiddenValue $emailHash;
+
+    private readonly HiddenValue $shareCode;
+
+    private readonly HiddenValue $rawXml;
+
     public function __construct(
         private readonly string $referenceId,
         private readonly ?string $name = null,
@@ -38,11 +47,14 @@ final class OfflineKyc implements JsonSerializable
         private readonly ?Gender $gender = null,
         private readonly Address $address = new Address(),
         private readonly ?Photo $photo = null,
-        private readonly ?string $mobileHash = null,
-        private readonly ?string $emailHash = null,
         #[SensitiveParameter]
-        private readonly ?string $shareCode = null,
-        private readonly ?string $rawXml = null,
+        ?string $mobileHash = null,
+        #[SensitiveParameter]
+        ?string $emailHash = null,
+        #[SensitiveParameter]
+        ?string $shareCode = null,
+        #[SensitiveParameter]
+        ?string $rawXml = null,
         private readonly ?Verifier $verifier = null,
         private readonly ?SignedBytes $signedBytes = null,
         private readonly ?string $mobileLastFour = null,
@@ -50,6 +62,11 @@ final class OfflineKyc implements JsonSerializable
         if (preg_match('/^\d{4}\d{14,17}$/', $referenceId) !== 1) {
             throw new MalformedPayloadException('The referenceId is not in the expected UIDAI format.');
         }
+
+        $this->mobileHash = new HiddenValue($mobileHash);
+        $this->emailHash = new HiddenValue($emailHash);
+        $this->shareCode = new HiddenValue($shareCode);
+        $this->rawXml = new HiddenValue($rawXml);
     }
 
     /**
@@ -246,7 +263,7 @@ final class OfflineKyc implements JsonSerializable
      */
     public function hasMobile(): bool
     {
-        return $this->mobileHash !== null && $this->mobileHash !== '';
+        return (string) $this->mobileHash->reveal() !== '';
     }
 
     /**
@@ -264,7 +281,7 @@ final class OfflineKyc implements JsonSerializable
      */
     public function hasEmail(): bool
     {
-        return $this->emailHash !== null && $this->emailHash !== '';
+        return (string) $this->emailHash->reveal() !== '';
     }
 
     /**
@@ -272,10 +289,10 @@ final class OfflineKyc implements JsonSerializable
      *
      * Only meaningful after verify(); a forged payload can carry any hash.
      */
-    public function matchesMobile(string $mobile): bool
+    public function matchesMobile(#[SensitiveParameter] string $mobile): bool
     {
         return $this->hasMobile()
-            && HashMatcher::matchesMobile($mobile, (string) $this->mobileHash, $this->requireShareCode(), $this->lastDigit());
+            && HashMatcher::matchesMobile($mobile, (string) $this->mobileHash->reveal(), $this->requireShareCode(), $this->lastDigit());
     }
 
     /**
@@ -283,10 +300,10 @@ final class OfflineKyc implements JsonSerializable
      *
      * Only meaningful after verify(); a forged payload can carry any hash.
      */
-    public function matchesEmail(string $email): bool
+    public function matchesEmail(#[SensitiveParameter] string $email): bool
     {
         return $this->hasEmail()
-            && HashMatcher::matchesEmail($email, (string) $this->emailHash, $this->requireShareCode(), $this->lastDigit());
+            && HashMatcher::matchesEmail($email, (string) $this->emailHash->reveal(), $this->requireShareCode(), $this->lastDigit());
     }
 
     /**
@@ -296,7 +313,7 @@ final class OfflineKyc implements JsonSerializable
      */
     public function rawXml(): ?string
     {
-        return $this->rawXml;
+        return $this->rawXml->reveal();
     }
 
     /**
@@ -359,10 +376,12 @@ final class OfflineKyc implements JsonSerializable
             return '';
         }
 
-        if ($this->shareCode === null || $this->shareCode === '') {
+        $shareCode = $this->shareCode->reveal();
+
+        if ($shareCode === null || $shareCode === '') {
             throw new ConfigurationException('The share code is required to match mobile or email hashes.');
         }
 
-        return $this->shareCode;
+        return $shareCode;
     }
 }
