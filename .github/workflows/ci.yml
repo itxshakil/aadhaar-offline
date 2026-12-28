@@ -71,8 +71,10 @@ jobs:
         name: Tests (PHP ${{ matrix.php }} | ${{ matrix.os }} | ${{ matrix.deps }})
         runs-on: ${{ matrix.os }}
 
-        # Full PHP x dependency matrix on Linux; macOS and Windows on the oldest and
-        # newest PHP with the newest dependencies.
+        # Full PHP x dependency matrix on Linux; Windows on the oldest and
+        # newest PHP with the newest dependencies. macOS is in
+        # macos.yml: its runners are sometimes never assigned, which fails a run after
+        # a 15-minute wait.
         strategy:
             fail-fast: false
             matrix:
@@ -80,8 +82,6 @@ jobs:
                 php: [8.3, 8.4, 8.5]
                 deps: [lowest, highest]
                 include:
-                    - { os: macos-latest, php: 8.3, deps: highest }
-                    - { os: macos-latest, php: 8.5, deps: highest }
                     - { os: windows-latest, php: 8.3, deps: highest }
                     - { os: windows-latest, php: 8.5, deps: highest }
 
