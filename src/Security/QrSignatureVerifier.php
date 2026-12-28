@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shakil\AadhaarOffline\Security;
 
+use SensitiveParameter;
 use Shakil\AadhaarOffline\Exceptions\ConfigurationException;
 use Shakil\AadhaarOffline\Exceptions\InvalidSignatureException;
 
@@ -26,7 +27,7 @@ final readonly class QrSignatureVerifier
      * @throws InvalidSignatureException
      * @throws ConfigurationException
      */
-    public function verify(string $signedData, string $signature): void
+    public function verify(#[SensitiveParameter] string $signedData, #[SensitiveParameter] string $signature): void
     {
         $trusted = $this->certificates->all();
 

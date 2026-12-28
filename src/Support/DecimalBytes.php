@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shakil\AadhaarOffline\Support;
 
 use InvalidArgumentException;
+use SensitiveParameter;
 
 /**
  * Converts between a big unsigned decimal number and its big-endian bytes.
@@ -26,7 +27,7 @@ final class DecimalBytes
      *
      * @throws InvalidArgumentException When the input is not a string of digits
      */
-    public static function toBytes(string $decimal): string
+    public static function toBytes(#[SensitiveParameter] string $decimal): string
     {
         if (preg_match('/^\d+$/', $decimal) !== 1) {
             throw new InvalidArgumentException('The value must contain only decimal digits.');

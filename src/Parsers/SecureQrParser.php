@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shakil\AadhaarOffline\Parsers;
 
+use SensitiveParameter;
 use Shakil\AadhaarOffline\Contracts\Verifier;
 use Shakil\AadhaarOffline\Data\Address;
 use Shakil\AadhaarOffline\Data\OfflineKyc;
@@ -52,7 +53,7 @@ final readonly class SecureQrParser
     /**
      * @throws MalformedPayloadException
      */
-    public function parse(string $qr, ?Verifier $verifier = null): OfflineKyc
+    public function parse(#[SensitiveParameter] string $qr, ?Verifier $verifier = null): OfflineKyc
     {
         $bytes = $this->decompress($this->toBytes($qr));
         $length = mb_strlen($bytes, '8bit');
@@ -106,7 +107,7 @@ final readonly class SecureQrParser
     /**
      * @throws MalformedPayloadException
      */
-    private function toBytes(string $qr): string
+    private function toBytes(#[SensitiveParameter] string $qr): string
     {
         $qr = trim($qr);
 
@@ -120,7 +121,7 @@ final readonly class SecureQrParser
     /**
      * @throws MalformedPayloadException
      */
-    private function decompress(string $bytes): string
+    private function decompress(#[SensitiveParameter] string $bytes): string
     {
         if (! str_starts_with($bytes, "\x1F\x8B")) {
             throw new MalformedPayloadException('The value is not an Aadhaar Secure QR code.');
@@ -141,7 +142,7 @@ final readonly class SecureQrParser
      *
      * @throws MalformedPayloadException
      */
-    private function version(string $signed): ?string
+    private function version(#[SensitiveParameter] string $signed): ?string
     {
         if (preg_match('/^V(\d+)\xFF/', $signed, $matches) !== 1) {
             return null;
@@ -166,7 +167,7 @@ final readonly class SecureQrParser
      *
      * @throws MalformedPayloadException
      */
-    private function fields(string $signed, array $names): array
+    private function fields(#[SensitiveParameter] string $signed, array $names): array
     {
         $fields = [];
         $offset = 0;

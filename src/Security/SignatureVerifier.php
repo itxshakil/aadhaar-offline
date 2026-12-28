@@ -9,6 +9,7 @@ use DOMElement;
 use DOMXPath;
 use RobRichards\XMLSecLibs\XMLSecurityDSig;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
+use SensitiveParameter;
 use Shakil\AadhaarOffline\Exceptions\ConfigurationException;
 use Shakil\AadhaarOffline\Exceptions\InvalidSignatureException;
 use Shakil\AadhaarOffline\Exceptions\MalformedPayloadException;
@@ -47,7 +48,7 @@ final readonly class SignatureVerifier
      *
      * @throws MalformedPayloadException
      */
-    public static function embeddedCertificate(string $xml, int $maxXmlBytes = 2 * 1024 * 1024): ?string
+    public static function embeddedCertificate(#[SensitiveParameter] string $xml, int $maxXmlBytes = 2 * 1024 * 1024): ?string
     {
         $certificates = XmlParser::load($xml, $maxXmlBytes)->getElementsByTagNameNS(XMLSecurityDSig::XMLDSIGNS, 'X509Certificate');
 
@@ -72,7 +73,7 @@ final readonly class SignatureVerifier
      * @throws InvalidSignatureException
      * @throws ConfigurationException
      */
-    public function verify(string $xml): void
+    public function verify(#[SensitiveParameter] string $xml): void
     {
         $trusted = $this->certificates->all();
 
